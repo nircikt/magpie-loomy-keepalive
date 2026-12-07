@@ -1,7 +1,7 @@
 {
   "name": "magpie-loomy-keepalive",
-  "version": "0.1.0",
-  "description": "讯飞 Loomy provider 保活：监测 providers.json，发现 loomy 被 magpie 置 off 时自动恢复（实测网关实时监听该文件，写回即时生效）",
+  "version": "0.1.1",
+  "description": "讯飞 Loomy provider 保活 + 登录标记自愈：providers.json 里 loomy 被误置 off 时自动恢复；logins.json 里的 lapsed（「登录已过期」误报）在凭据实测有效时自动清除",
   "type": "module",
   "main": "./index.mjs",
   "files": [
@@ -16,7 +16,9 @@
     "magpie-plugin",
     "loomy",
     "xunfei",
-    "keepalive"
+    "keepalive",
+    "lapsed",
+    "sign-in"
   ],
   "license": "MIT",
   "repository": {
@@ -34,8 +36,8 @@
     "name": "Loomy Keepalive",
     "maxConcurrency": 1,
     "summary": {
-      "zh": "讯飞 Loomy provider 保活：轮询 providers.json，发现 loomy 被 magpie 插件操作误置 off 时自动恢复。只动 loomy 一个字段，幂等、原子写，零上游请求。",
-      "en": "Keeps the iFlytek Loomy provider on: polls providers.json and re-enables loomy when a magpie plugin operation flips it off. Touches only the loomy flag, idempotent, atomic writes, zero upstream requests."
+      "zh": "讯飞 Loomy 保活：轮询 providers.json，loomy 被误置 off 时自动恢复；logins.json 里的「登录已过期」误报（lapsed）会在凭据实测有效（余额接口回 000000）后自动清除，并删掉对应的告警去重键。只动 loomy 自己的字段，最小替换、幂等、原子写。",
+      "en": "Keeps the iFlytek Loomy provider on: re-enables loomy in providers.json when a plugin operation flips it off, and clears the sticky \"sign-in expired\" (lapsed) marker in logins.json once the saved session is proven valid (balance endpoint returns 000000). Touches only loomy's own fields, minimal edits, idempotent, atomic writes."
     }
   }
 }
